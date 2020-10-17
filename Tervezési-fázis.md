@@ -1,0 +1,100 @@
+# Funkcionális követelmények
+* Felhasználóknak kell tudni regisztrálni és belépni
+* A felhasználóknak kell tudni CAFF fájlt feltölteni, letölteni, keresni
+* A felhasználóknak kell tudni CAFF fájlhoz megjegyzést hozzáfűzni
+* A rendszerben legyen adminisztrátor felhasználó, aki tud adatokat módosítani, törölni
+
+# `USE CASE-ek`
+
+# Biztonsági követelmények és célok
+## Bizalmasság (confidentiality)
+* A felhasználók személyes adatait (e-mail cím, felhasználónév, jelszó) csak ők maguk, illetve az adminisztrátorok ismerhetik meg. Az adminisztrátorok számára biztosítani kell az adatok megismerhetőségét, hiszen fel kell tudniuk venni a felhasználóval a kapcsolatot.
+* A felhasználók a feltöltött CAFF fájloknak csak az előnézeti képét láthatják, illetve a hozzájuk fűzött megjegyzéseket felhasználónévvel.
+* Az adminisztrátorok olvashatják a naplófájlokat.
+
+## Integritás (integrity)
+* Az adminisztrátor törölheti és módosíthatja a CAFF fájlokhoz fűzött megjegyzéseket.
+* Az adminisztrátor módosíthatja a felhasználók személyes adatait.
+* Az adminisztrátor törölheti a feltöltött CAFF fájlokat.
+* Az adminisztrátor törölheti a felhasználói fiókot.
+
+## Autentikáció (authentication)
+* A felhasználók és adminisztrátorok csak bejelentkezés után használhatják az alkalmazást.
+* A felhasználók csak regisztráció után jelentkezhetnek be.
+* Adminisztrátori fiókot csak adminisztrátorok hozhatnak létre. (Kezdetben van egy beépített adminisztrátor.)
+
+## Autorizáció (authorization)
+* Az adatok módosítása, törlése adminisztrátori szerepkörhöz kötött tevékenység.
+
+## Auditálás (auditing)
+* A felhasználók és adminisztrátorok tevékenységet naplózni kell.
+
+# Threat assessment
+## Assetek megállapítása
+* Fizikai assetek: Hardver ahol a CAFF fájlokat és személyes adatokat tároljuk, webszerver
+* Emberi assetek: Felhasználók és adminisztrátorok
+* Logikai assetek: CAFF fájlok, személyes adatok
+
+![Adatfolyam-ábra](https://user-images.githubusercontent.com/49396951/96346652-4183d200-109d-11eb-8def-18c0910a3c63.png)
+
+## Támadó modell kidolgozása
+### Lehetséges támadások:
+* A felhasználó megpróbálja módosítani vagy törölni a saját, vagy egy másik felhasználó megjegyzéseit, pedig azt csak adminisztrátor teheti meg.
+* A felhasználó megpróbálja törölni a saját, vagy egy másik felhasználó feltöltött CAFF fájljait, pedig azt csak adminisztrátor teheti meg.
+* A felhasználó megpróbálja módosítani a saját, vagy egy másik felhasználó személyes adatait, pedig azt csak adminisztrátor teheti meg.
+* A felhasználó megpróbálja törölni a saját, vagy egy másik felhasználó fiókját, pedig azt csak adminisztrátor teheti meg.
+* A felhasználó megpróbál belépni másik felhasználó fiókjába és megtekinteni a személyes adatait, pedig azt csak az adminisztrátor teheti.
+* A felhasználó megpróbálja a törölni, olvasni vagy módosítani a naplófájlt.
+* Az adminisztrátor megpróbálja a törölni vagy módosítani a naplófájlt.
+* A felhasználó támadást indít az adatbázis vagy webszerver ellen, annak működésének megakadályozása érdekében.
+* Támadó megpróbál hozzáférést szerezni a rendszer egy részéhez vagy egészéhez, vagy megpróbálja elérhetetlenné tenni mások számára.
+
+## Szükséges biztonsági funkcionalitások
+A felhasználóknak különböző jogosultsági körei vannak, ennek az ellenőrzése a műveletek végrehajtása előtt történik meg. Az adminisztrátorok tevékenységét nem igazán korlátozzák a biztonsági követelmények: hozzáférhetnek személyes adatokhoz, adminisztrátori fiókokat hozhatnak létre, törölhetnek adatokat, moderálhatnak. Az ő (és a többi felhasználó) elszámoltathatóságához fontos a tevékenységek naplózása.
+
+A felhasználók személyes adatait és az autentikációhoz szükséges jelszót védenünk kell
+szivárgás és illetéktelen hozzáférés ellen. Ezért a személyes adatokat titkosítanunk kell tárolás és átvitel során, a jelszavakat pedig biztonságosan kell tárolnunk (hashelés és sózás). A felhasználói fiókok biztonságához jelszó policy-t dolgozunk ki (pl. hány és milyen típusú karakterből álljon a jelszó, milyen gyakran kelljen cserélni).
+
+# Architektúratervek
+**Felhasználói fiók létrehozása:** Felhasználói fiókot hozunk létre a felhasználóknak, amelyet használva a későbbiekben beléphetnek.
+
+**Felhasználói fiók törlése:** Egy felhasználói fiókot minden adatával együtt törlünk az adatbázisból. A felhasználó által feltöltött CAFF fájlok megmaradnak a rendszerben.
+
+**Bejelentkezés:**  A felhasználó név és jelszó megadása után a rendszer ellenőrzi azok helyességét és bejelentkezteti a felhasználót/admin-t sikeresség esetén.
+
+**Kijelentkezés:** A felhasználók ezen az interfészen tudják befejezni a munkamenetüket.
+
+**Felhasználói adat módosítása:** Az adminisztrátor ezen az interfészen képes megváltoztatni a felhasználókhoz tartozó személyes adatokat.
+
+**Felhasználói adat lekérdezése:** A felhasználók személyes adatait lekérdezheti ezen az interfészen keresztül az adminisztrátorok.
+
+**CAFF fájlok feltöltése:** A felhasználó vagy az adminisztrátor CAFF fájlokat töltenek fel,  ami során a Parser ellenőrzi a feltöltendő fájlt.
+
+**CAFF fájlok törlése:** Az adminisztrátor törli a rendszerből az adott CAFF fájlt.
+
+**CAFF fájlok letöltése:** A felhasználó letölti a kívánt CAFF fájlt, ami során a Parser validálja a letöltendő fájlt.
+
+**CAFF fájlok böngészése:** A felhasználók ezen az interfészen képesek az elérhető CAFF fájlok előnézeti képét megtekinteni, valamint keresni azok között.
+
+**Megjegyzés írása a CAFF fájlokhoz:** Egy CAFF fájlhoz egy felhasználó vagy egy adminisztrátor megjegyzést ír
+
+**Adminisztrátor felvétele:** Egy adminisztrátor regisztrál egy új adminisztrátori fiókot.
+
+# `ARCHITEKTÚRAÁBRA`
+
+# Felhasznált technológiák
+A CAFF fájl feldolgozását megvalósító CAFF Parser alkalmazást teljesítmény-megfontolási okokból C++ nyelven implementáljuk. Az alkalmazás többi részét Python nyelven implementáljuk, tervezetten a django környezetet használva.
+Az adatbázist Postgres adatbázis-kezelő rendszerrel valósítjuk meg, amely relációs sémát és SQL nyelvet használ.
+A naplózást Syslog protokollon keresztül valósítjuk meg.
+
+# Tesztelési terv
+## Funkcionális tesztek
+A funkcionális tesztekhez Python nyelven a unittest könyvtárat tervezzük használjuk.
+Az alkalmazás funkcionalitásának legkisebb egységeit (mint például egy CAFF fájl létezésének ellenőrzése) unit testekkel ellenőrizzük. A komponenseket, mint például a CAFF parser, komponens tesztekkel ellenőrizzük. Az alkalmazás összetett működését végezetül manuális rendszerteszttel ellenőrizzük.
+
+## Biztonsági tesztek
+A biztonságkritikus működés ellenőrzésére Python nyelven a bandit könyvtárat tervezzük használni, amely jelentést készít a talált biztonsági résekről, illetve a fuzzinghoz a Python Fuzz Testing Tools könyvtárai közül választunk.
+
+A C Parser biztonságkritikus működésének tesztelését fuzzolással (afl) és a memóriakezeléssel kapcsolatos hibák keresésével (valgrind) tervezzük végezni.
+
+Az adatbázist és a naplófájlt önmagában nem teszteljük, csak a többi komponenssel való interakció során.
