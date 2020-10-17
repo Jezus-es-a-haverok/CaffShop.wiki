@@ -4,7 +4,9 @@
 * A felhasználóknak kell tudni CAFF fájlhoz megjegyzést hozzáfűzni
 * A rendszerben legyen adminisztrátor felhasználó, aki tud adatokat módosítani, törölni
 
-# `USE CASE-ek`
+![Felhasználó use-case diagram](https://user-images.githubusercontent.com/49396951/96350875-2a9ea900-10b8-11eb-9823-1e2f1bb11b13.png)
+
+![Adminisztrátor use-case diagram](https://user-images.githubusercontent.com/49396951/96350897-486c0e00-10b8-11eb-88c6-05666b92325b.png)
 
 # Biztonsági követelmények és célok
 ## Bizalmasság (confidentiality)
@@ -80,7 +82,7 @@ szivárgás és illetéktelen hozzáférés ellen. Ezért a személyes adatokat 
 
 **Adminisztrátor felvétele:** Egy adminisztrátor regisztrál egy új adminisztrátori fiókot.
 
-![](https://user-images.githubusercontent.com/49396951/96347973-c83cad00-10a5-11eb-93f2-abf27b7080c4.png)
+![Komponensdiagram](https://user-images.githubusercontent.com/49396951/96347973-c83cad00-10a5-11eb-93f2-abf27b7080c4.png)
 
 # Felhasznált technológiák
 A CAFF fájl feldolgozását megvalósító CAFF Parser alkalmazást teljesítmény-megfontolási okokból C++ nyelven implementáljuk. Az alkalmazás többi részét Python nyelven implementáljuk, tervezetten a django környezetet használva.
