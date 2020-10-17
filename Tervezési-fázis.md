@@ -80,7 +80,7 @@ szivárgás és illetéktelen hozzáférés ellen. Ezért a személyes adatokat 
 
 **Adminisztrátor felvétele:** Egy adminisztrátor regisztrál egy új adminisztrátori fiókot.
 
-# `ARCHITEKTÚRAÁBRA`
+![](https://user-images.githubusercontent.com/49396951/96347973-c83cad00-10a5-11eb-93f2-abf27b7080c4.png)
 
 # Felhasznált technológiák
 A CAFF fájl feldolgozását megvalósító CAFF Parser alkalmazást teljesítmény-megfontolási okokból C++ nyelven implementáljuk. Az alkalmazás többi részét Python nyelven implementáljuk, tervezetten a django környezetet használva.
