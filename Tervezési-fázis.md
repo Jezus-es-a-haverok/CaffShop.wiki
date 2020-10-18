@@ -105,6 +105,19 @@ A felhasználók személyes adatait és az autentikációhoz szükséges jelszó
 Az alábbi ábrán látható a komponens diagram, a biztonságkritikus részek megjelölésével:
 ![Komponensdiagram](https://user-images.githubusercontent.com/49396951/96347973-c83cad00-10a5-11eb-93f2-abf27b7080c4.png)
 
+# A rendszer viselkedése
+A viselkedés ábrázolásához szekvencia diagramokat készítettünk a komplexebb use-case-ek lezajlásának bemutatásához, melyeket az alábbi ábrákon szemléltetünk.
+
+### Bejelentkezés:
+![seq-belepes](https://user-images.githubusercontent.com/49396951/96367246-f4f7cf80-114c-11eb-9bf1-b127da59bfee.png)
+
+### CAFF fájl feltöltése:
+![seq-feltoltes](https://user-images.githubusercontent.com/49396951/96367250-f6c19300-114c-11eb-9ff0-e977692a1284.png)
+Egy fájl letöltése nagyon hasonlóan zajlik le, azzal a különbséggel, hogy sikeres validáció után a felhasználó megkapja az adatbázisból a kért CAFF fájlt.
+
+### CAFF fájl törlése:
+![seq-torles](https://user-images.githubusercontent.com/49396951/96367253-f7f2c000-114c-11eb-8cc4-838e073252f1.png)
+
 # Felhasznált technológiák
 A CAFF fájl feldolgozását megvalósító CAFF Parser alkalmazást teljesítmény-megfontolási okokból C++ nyelven implementáljuk. Az alkalmazás többi részét Python nyelven implementáljuk, tervezetten a django környezetet használva.
 Az adatbázist Postgres adatbázis-kezelő rendszerrel valósítjuk meg, amely relációs sémát és SQL nyelvet használ.
