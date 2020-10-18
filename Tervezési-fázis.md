@@ -1,5 +1,5 @@
 # Funkcionális követelmények
-A szoftver egy CAFF fájlok megosztására használható webszolgáltatás, melyen a regisztrált felhasználók tölthetnek fel és le CAFF (CrySys Animation File Format) típusú fájlokat. A zavartalan működést adminisztrátorok segít elő. Az alábbiakban láthatóak a követelmények összefoglalva:
+A szoftver egy CAFF fájlok megosztására használható webszolgáltatás, melyben a regisztrált felhasználók tölthetnek fel és le CAFF (CrySys Animation File Format) típusú fájlokat. A zavartalan működést adminisztrátorok segítik elő. Az alábbiakban láthatóak a követelmények összefoglalva:
 * Felhasználóknak kell tudni regisztrálni és belépni
 * A felhasználóknak kell tudni CAFF fájlt feltölteni, letölteni, keresni
 * A felhasználóknak kell tudni CAFF fájlhoz megjegyzést hozzáfűzni
@@ -8,11 +8,11 @@ A szoftver egy CAFF fájlok megosztására használható webszolgáltatás, mely
 Az alábbi ábrán látható, hogy az egyes felhasználók milyen tevékenységeket tudnak elvégezni:
 ![Felhasználó use-case diagram](https://user-images.githubusercontent.com/49396951/96350875-2a9ea900-10b8-11eb-9823-1e2f1bb11b13.png)
 
-Az alábbi ábrán az admnisztrátorok esetében látható uganaz, kibővítve a csak általuk elvégezhető műveletekkel:
+Az alábbi ábrán az admnisztrátorok esetében látható ugyanaz, kibővítve a csak általuk elvégezhető műveletekkel:
 ![Adminisztrátor use-case diagram](https://user-images.githubusercontent.com/49396951/96350897-486c0e00-10b8-11eb-88c6-05666b92325b.png)
 
 # Biztonsági követelmények és célok
-Annak érdekében, hogy az egyes felhasználók adatai és a CAFF fájlok és a hozzájuk tartozó adatok biztonságban legyenek, meghatároztunk biztonsági követelményeket szabályok formájában, melyek betarttatása a rendszer feladata.
+Annak érdekében, hogy az egyes felhasználók adatai és a CAFF fájlok és a hozzájuk tartozó adatok biztonságban legyenek, meghatároztunk biztonsági követelményeket szabályok formájában, melyek betartatása a rendszer feladata.
 ## Bizalmasság (confidentiality)
 * A felhasználók személyes adatait (e-mail cím, felhasználónév, jelszó) csak ők maguk, illetve az adminisztrátorok ismerhetik meg. Az adminisztrátorok számára biztosítani kell az adatok megismerhetőségét, hiszen fel kell tudniuk venni a felhasználóval a kapcsolatot.
 * A felhasználók a feltöltött CAFF fájloknak csak az előnézeti képét láthatják, illetve a hozzájuk fűzött megjegyzéseket felhasználónévvel.
@@ -42,7 +42,7 @@ Ezen fejezet részletezi a lehetséges támadásokat és a biztonsági intézked
 * Emberi assetek: Felhasználók és adminisztrátorok
 * Logikai assetek: CAFF fájlok, személyes adatok
 
-Az alábbi ábrán látható az egyes komponensek közötti kommunikáció, piros szaggatott vonallal jelölve a bizalmi határoat:
+Az alábbi ábrán látható az egyes komponensek közötti kommunikáció, piros szaggatott vonallal jelölve a bizalmi határokat:
 ![Adatfolyam-ábra](https://user-images.githubusercontent.com/49396951/96346652-4183d200-109d-11eb-8def-18c0910a3c63.png)
 
 ## Támadó modell kidolgozása
@@ -63,7 +63,7 @@ A felhasználóknak különböző jogosultsági körei vannak, ennek az ellenőr
 A felhasználók személyes adatait és az autentikációhoz szükséges jelszót védenünk kell szivárgás és illetéktelen hozzáférés ellen. Ezért a személyes adatokat titkosítanunk kell tárolás és átvitel során, a jelszavakat pedig biztonságosan kell tárolnunk (hashelés és sózás). A felhasználói fiókok biztonságához jelszó policy-t dolgozunk ki (pl. hány és milyen típusú karakterből álljon a jelszó, milyen gyakran kelljen cserélni).
 
 # Architektúratervek
-Az interface leírása:
+### Az interface leírása:
 * **Felhasználói fiók létrehozása:** Felhasználói fiókot hozunk létre a felhasználóknak, amelyet használva a későbbiekben beléphetnek.
 
 * **Felhasználói fiók törlése:** Egy felhasználói fiókot minden adatával együtt törlünk az adatbázisból. A felhasználó által feltöltött CAFF fájlok megmaradnak a rendszerben.
@@ -88,7 +88,7 @@ Az interface leírása:
 
 * **Adminisztrátor felvétele:** Egy adminisztrátor regisztrál egy új adminisztrátori fiókot.
 
-A komponensek leírása:
+### A komponensek leírása:
 
 * **Felhasználó kezelő:** Az összes, felhasználókkal kapcsolatos művelet elvégzéséért felelős. Kezeli a felhasználói adatbázist.
 
@@ -112,11 +112,11 @@ A naplózást Syslog protokollon keresztül valósítjuk meg.
 
 # Tesztelési terv
 ## Funkcionális tesztek
-A funkcionális tesztekhez Python nyelven a unittest könyvtárat tervezzük használjuk.
+A funkcionális tesztekhez Python nyelven a unittest könyvtárat tervezzük használni.
 Az alkalmazás funkcionalitásának legkisebb egységeit (mint például egy CAFF fájl létezésének ellenőrzése) unit testekkel ellenőrizzük. A komponenseket, mint például a CAFF parser, komponens tesztekkel ellenőrizzük. Az alkalmazás összetett működését végezetül manuális rendszerteszttel ellenőrizzük.
 
 ## Biztonsági tesztek
-A biztonságkritikus működés ellenőrzésére Python nyelven a bandit könyvtárat tervezzük használni, amely jelentést készít a talált biztonsági résekről, illetve a fuzzinghoz a Python Fuzz Testing Tools könyvtárai közül választunk.
+A biztonságkritikus működés ellenőrzésére Python nyelven a bandit könyvtárat tervezzük használni, amely jelentést készít a talált biztonsági résekről, fuzzinghoz pedig a Python Fuzz Testing Tools könyvtárai közül választunk.
 
 A C Parser biztonságkritikus működésének tesztelését fuzzolással (afl) és a memóriakezeléssel kapcsolatos hibák keresésével (valgrind) tervezzük végezni.
 
