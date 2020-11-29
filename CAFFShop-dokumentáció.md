@@ -18,7 +18,19 @@ bevezető
 ---
 # Adminisztrációs felület
 
-TODO
+### `admin.py`
+
+Az admin felhasználói felületet lehet ezen az oldalon definiálni. Testreszabható, hogy melyik modellek és miylen módon jelenjenek meg, mi az automatikusan megjelenített Users modellen kívül a Comment és a Caff modelleket jelenítjük meg alapértelmezett módon. 
+
+``` 
+from django.contrib import admin
+from .models import Comment, CAFF
+
+admin.site.register(Comment)
+admin.site.register(CAFF)
+
+```
+Az adminisztrációs oldal felhasználói felülete elérése nem feltétlenül egyértelmű, így ezt részletesebben is kifejtjük. Új adminisztrátort csak meglévő adminisztrátor hozhat létre (python3 manage.py createsuperuser paranccsal). Az adminisztrátori oldalt a /admin url-en lehet elérni, ahol az adminisztrátor felhasználónevével és jelszavával léphet be. Az adminisztrátori oldal működése ezen ponton túl már egyértelmű és intuitív.
 
 ---
 ---
