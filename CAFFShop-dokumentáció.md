@@ -28,7 +28,6 @@ A forrásban készültek Doxygen-hez kommentek, melyket a makefile segítségév
 A parser AFL-ben fuzzoltuk, ez kihozott egy hibát (ki maradt egy hossz ellenőrzés). Ezt javítottuk.
 
 # Megvalósított biztonsági funkciók
-- CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
 - Bandit: A Bandit eszközt használtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat, és ezekből egy absztrakt szintaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
 - form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data - form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data metóduson keresztül kérjük le a kapott adatokat. Ez egyrészt alapértelmezett validációt végez, másrészt egységes formátumra hozza a beviteli mezőket, amely könnyebbé teszi a kezelésüket.
 - Jelszóvalidálás: A felhasználók által használt jelszóval szemben számos követelményt állítunk:
