@@ -1,12 +1,75 @@
 # CAFFShop dokumentáció
 
-**bevezető**
+bevezető
 
+## Django architektúra
 
-# Modellek és nézetek
-## `apps.py`
+valami
 
-**magyarázó szöveg**
+---
+## Django működés
+
+valami
+
+---
+## Django biztonsági funkciói
+
+valami
+
+---
+## Django könyvtárak
+
+valami
+
+---
+---
+# Adminisztrációs felület
+## Modellek és nézetek
+### `valami.py`
+
+valami
+
+```
+    kódhelye
+```
+---
+
+## Templétek
+### `valami.html`
+
+valami
+
+```
+    kódhelye
+```
+---
+---
+# Regisztrációs és login felület
+## Modellek és nézetek
+### `valami.py`
+
+fdasfsdafa
+
+```
+    kódhelye
+```
+---
+
+## Templétek
+### `valami.html`
+asdffdafsd
+
+```
+    kódhelye
+```
+---
+---
+
+# Felhasználói felület
+## Modellek és nézetek
+### `apps.py`
+
+**magyarázó szöveg
 
 ```
     from django.apps import AppConfig
@@ -17,9 +80,9 @@
 ```
 ---
 
-## `admin.py`
+### `admin.py`
 
-**magyarázó szöveg**
+**magyarázó szöveg
 
 ```
 from django.contrib import admin
@@ -30,11 +93,11 @@ admin.site.register(CAFF)
 ```
 ---
 
-## `models.py`
+### `models.py`
 
 Két adatbázis táblát definiáltunk. Egyik a `Comment`, másik a `Caff`.
 
-### A `Comment` tábla oszlopai:
+#### A `Comment` tábla oszlopai:
 
 `class Comment(models.Model)`
 
@@ -47,7 +110,7 @@ Két adatbázis táblát definiáltunk. Egyik a `Comment`, másik a `Caff`.
 
 Az a tábla `date` és `id` alapján rendezett.  
 
-### A `Caff` tábla oszlopai:      
+#### A `Caff` tábla oszlopai:      
 
 `class CAFF(models.Model)`
 
@@ -66,7 +129,7 @@ Ez a tábla `upload_date` szerint rendezett.
 
 ---
 
-## `urls.py`
+### `urls.py`
 
 Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk egy szabályt ahogyan az url-jét megkapja.
 
@@ -88,7 +151,7 @@ Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk eg
 - `localhost:8000/webshop/download/{{ CAFF.id }}/` url alatt indítjuk el az adott CAFF letöltését
 ---
 
-## `views.py`
+### `views.py`
 
 Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Például a CAFF parser-ünket, a modelleke és egyéb **Django** specifikus dependenciákat.
 
@@ -115,7 +178,7 @@ Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Példá
     import libcaffparser
 ```
 
-### `CAFFListView`
+#### `CAFFListView`
 
 A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` által megszürt CAFF fájlokat.
 
@@ -130,7 +193,7 @@ A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` �
             context['filter'] = CAFFFilter(self.request.GET, queryset=self.get_queryset())
             return context
 ```
-### `upload_caff`
+#### `upload_caff`
 
 Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fálj-t átfuttatva a CAFF parser-ünkön mentjük az adatbázisba, a belőle kinyert metaadatokkal együtt.
 
@@ -143,10 +206,7 @@ Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fálj-t
         return render(request, 'webshop/upload.html', {'form': form})
 
 ```
-
-**upload magyarazo szoveg**
-
-### `caff_detailview`
+#### `caff_detailview`
 
 Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról. Emellett a hozzáfűzött kommenteket. A nézetben a `CommentForm` segítségével komment is hozzáfűzhető a CAFF-hoz.
 
@@ -161,7 +221,7 @@ Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról. 
                                                'new_comment': new_comment,
                                                'comment_form': comment_form})
 ```
-### `caff_download`
+#### `caff_download`
 
 Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön templét.
 
@@ -176,7 +236,7 @@ Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön templ�
 ```
 ---
 
-## `forms.py`
+### `forms.py`
 
 Itt definiáljuk a szükséges beviteli formokat. Importáljuk a szükséges modelleket és a **Django** specifikus dependenciát.
 
@@ -186,7 +246,7 @@ Itt definiáljuk a szükséges beviteli formokat. Importáljuk a szükséges mod
     from .models import CAFF
 ```
 
-### `CommentForm`
+#### `CommentForm`
 ```
     class CommentForm(ModelForm)
         class Meta:
@@ -196,7 +256,7 @@ Itt definiáljuk a szükséges beviteli formokat. Importáljuk a szükséges mod
 
 A CommentForm létrehozza a kommenteléshez szükséges formot. Ennek egy beviteli mezője van, egy TextField, ahova a komment szövegét írjuk. Ez a kommentform a DetailView osztályon belül van felhasználva. Egy komment beküldésekor tárolódik az adatbázisban a Comment modellben a komment szövege, írója (felhasználó), mely képhez írták, beküldési idő és egy egyedi azonosítója.
 
-### `UploadCAFFForm`
+#### `UploadCAFFForm`
 ```
     class UploadCAFFForm(ModelForm)
         class Meta:
@@ -208,7 +268,7 @@ Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban
 
 ---
 
-## `filters.py`
+### `filters.py`
 
 Itt definiáljuk a szükséges szürőket a lista nézet kereséseihez. A `CAFFListView` használja fel a listázásnál.
 
@@ -226,20 +286,20 @@ Itt definiáljuk a szükséges szürőket a lista nézet kereséseihez. A `CAFFL
 ````
 ---
 
-## `tests.py`
+### `tests.py`
 
-**magyarázó szöveg**
+magyarázó szöveg
 
 ```
 kódblokkok
 ```
 ---
 
-# Templétek
+## Templétek
 
 A különböző `view`-k különböző templéteket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
 
-## `caff_list.html`
+### `caff_list.html`
 
 Ez a templét felelős azért, hogy a listanézetünk rácsosz szerkezetben megjelenjen.
 
@@ -306,7 +366,7 @@ Ez a templét felelős azért, hogy a listanézetünk rácsosz szerkezetben megj
 ```
 ---
 
-## `caff_detailView.html`
+### `caff_detailView.html`
 
 A detailView templétben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, vissza lépésre és komment írásra. A komment bevitelimező előtt listázzuk az összes képhez tartozó kommentet.
 
@@ -358,9 +418,7 @@ A detailView templétben meghivatkozunk minden szükséges metaadatot a CAFF-ró
 ```
 ---
 
-## `upload.html`
-
-**bevezeto**
+### `upload.html`
 
 asdfjlédsaélfdsaklfdasjkjfasdkadflsésjlkfdajklsdfakljdasfé
 
@@ -376,4 +434,5 @@ asdfjlédsaélfdsaklfdasjkjfasdkadflsésjlkfdajklsdfakljdasfé
     </form>
     {% endblock %}
 ```
+---
 ---
