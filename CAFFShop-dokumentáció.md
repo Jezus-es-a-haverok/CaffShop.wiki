@@ -1,10 +1,6 @@
-# CAFFShop dokumentáció
-
-bevezető
-
-# Biztonsági funkciók
+# Megvalósított biztonsági funkciók
 - CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
-- Bandit: A Bandit eszközt hassználtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat éss ezekből egy absztrakt szitaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
+- Bandit: A Bandit eszközt használtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat, és ezekből egy absztrakt szintaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
 - form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data 
 - jelszóerősség
 - admint csak admin hozhat létre
@@ -20,7 +16,7 @@ bevezető
 
 ### `admin.py`
 
-Az admin felhasználói felületet lehet ezen az oldalon definiálni. Testreszabható, hogy melyik modellek és miylen módon jelenjenek meg, mi az automatikusan megjelenített Users modellen kívül a Comment és a Caff modelleket jelenítjük meg alapértelmezett módon. 
+Az admin felhasználói felületet lehet ezen az oldalon definiálni. Testreszabható, hogy melyik modellek és milyen módon jelenjenek meg; mi az automatikusan megjelenített Users modellen kívül a Comment és a Caff modelleket jelenítjük meg alapértelmezett módon. 
 
 ``` 
 from django.contrib import admin
@@ -28,30 +24,48 @@ from .models import Comment, CAFF
 
 admin.site.register(Comment)
 admin.site.register(CAFF)
-
 ```
-Az adminisztrációs oldal felhasználói felülete elérése nem feltétlenül egyértelmű, így ezt részletesebben is kifejtjük. Új adminisztrátort csak meglévő adminisztrátor hozhat létre (python3 manage.py createsuperuser paranccsal). Az adminisztrátori oldalt a /admin url-en lehet elérni, ahol az adminisztrátor felhasználónevével és jelszavával léphet be. Az adminisztrátori oldal működése ezen ponton túl már egyértelmű és intuitív.
+Az adminisztrációs oldal felhasználói felületének elérése nem feltétlenül egyértelmű, így ezt részletesebben is kifejtjük. Új adminisztrátort csak meglévő adminisztrátor hozhat létre (python3 manage.py createsuperuser paranccsal). Az adminisztrátori oldalt a /admin url-en lehet elérni, ahol az adminisztrátor felhasználónevével és jelszavával léphet be. Az adminisztrátori oldal működése ezen a ponton túl már egyértelmű és intuitív.
 
 ---
 ---
 # Regisztrációs és login felület
 ## Modellek és nézetek
-### `valami.py`
 
-fdasfsdafa
+### `views.py`
+
+Itt valósul meg a felhasználó által kitöltött regisztrációs form validálása és kezelése.
 
 ```
-    kódhelye
+def register(response):
+if response.method == "POST":
+    form = RegisterForm(response.POST)
+    if form.is_valid():
+        form.save()
+        return redirect("/login")
+else:
+    form = RegisterForm()
+
+return render(response, "register/register.html", {"form": form})
 ```
 ---
+### `forms.py`
+
+Itt definiáljuk a regisztrációs formot. 
+#### `RegisterForm`
+```
+class RegisterForm(UserCreationForm):
+    email = forms.EmailField()
+
+    class Meta:
+        model = User
+        fields = ["username", "email", "password1", "password2"]
+```
 
 ## Template-ek
-### `valami.html`
-asdffdafsd
+### `register.html`
+Ebben a template-ben található meg a form, amely segítségével a felhasználók regisztrálni tudnak.
 
-```
-    kódhelye
-```
 ---
 ---
 
@@ -99,16 +113,16 @@ Ez a tábla `upload_date` szerint rendezett.
 Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk egy szabályt, ahogyan az url-jét megkapja.
 
 ``` 
-    from django.urls import path  
-    from django.contrib.auth.decorators import login_required  
-    from . import views
+from django.urls import path  
+from django.contrib.auth.decorators import login_required  
+from . import views
 
-    urlpatterns = [  
-        path('', login_required(views.CAFFListView.as_view), name='webshop'),  
-        path('upload/', views.upload_caff, name='caff-upload'),  
-        path('<id>/', views.caff_detailview, name='caff_detailView'),  
-        path('download/<id>/', views.caff_download, name='caff_download')  
-    ]
+urlpatterns = [  
+    path('', login_required(views.CAFFListView.as_view), name='webshop'),  
+    path('upload/', views.upload_caff, name='caff-upload'),  
+    path('<id>/', views.caff_detailview, name='caff_detailView'),  
+    path('download/<id>/', views.caff_download, name='caff_download')  
+]
 ```
 - `localhost:8000/webshop/` url alatt érhető el az adatbázisunk tartalma listázott formában
 - `localhost:8000/webshop/upload/` url alatt tölthetünk fel
@@ -126,29 +140,29 @@ A `login_required` annotáció biztosítja, hogy az adott nézet csak bejelentke
 A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` által megszűrt CAFF fájlokat.
 
 ```
-    class CAFFListView(ListView):
+class CAFFListView(ListView):
 
-        model = CAFF
-        paginate_by = 100  # if pagination is desired
+    model = CAFF
+    paginate_by = 100  # if pagination is desired
 
-        def get_context_data(self, **kwargs):
-            context = super().get_context_data(**kwargs)
-            context['filter'] = CAFFFilter(self.request.GET, queryset=self.get_queryset())
-            return context
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = CAFFFilter(self.request.GET, queryset=self.get_queryset())
+        return context
 ```
 #### `upload_caff`
 
 Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fáljt átfuttatva a _CAFFparser_-ünkön mentjük az adatbázisba, a belőle kinyert metaadatokkal együtt.
 
 ```
-    @login_required
-    def upload_caff(request):
-        if request.method == 'POST':
-           form = UploadCAFFForm(request.POST, request.FILES)
-        
-           ...
+@login_required
+def upload_caff(request):
+    if request.method == 'POST':
+        form = UploadCAFFForm(request.POST, request.FILES)
+    
+        ...
 
-        return render(request, 'webshop/upload.html', {'form': form})
+    return render(request, 'webshop/upload.html', {'form': form})
 
 ```
 #### `caff_detailview`
@@ -156,28 +170,28 @@ Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fáljt 
 Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról, valamint a hozzáfűzött kommenteket. A nézetben a `CommentForm` segítségével komment is hozzáfűzhető a CAFF-hoz.
 
 ```
-    @login_required
-    def caff_detailview(request, id):
+@login_required
+def caff_detailview(request, id):
 
-    ...
+...
 
-    return render(request, template_name, {'caff': caff,
-                                            'comments': comments,
-                                            'new_comment': new_comment,
-                                            'comment_form': comment_form})
+return render(request, template_name, {'caff': caff,
+                                        'comments': comments,
+                                        'new_comment': new_comment,
+                                        'comment_form': comment_form})
 ```
 #### `caff_download`
 
 Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön Template.
 
 ```
-    @login_required
-    def caff_download(request, id):
-        template_name = 'webshop/caff_detailView.html'
-        caff = get_object_or_404(CAFF, id=id)
-        response = FileResponse(open("media/" + str(caff.content), 'rb'))
+@login_required
+def caff_download(request, id):
+    template_name = 'webshop/caff_detailView.html'
+    caff = get_object_or_404(CAFF, id=id)
+    response = FileResponse(open("media/" + str(caff.content), 'rb'))
 
-        return response
+    return response
 ```
 ---
 
@@ -186,20 +200,20 @@ Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön Templa
 Itt definiáljuk a szükséges beviteli formokat. 
 #### `CommentForm`
 ```
-    class CommentForm(ModelForm)
-        class Meta:
-            model = Comment
-            fields = ("text",)
+class CommentForm(ModelForm)
+    class Meta:
+        model = Comment
+        fields = ("text",)
 ```
 
 A CommentForm létrehozza a kommenteléshez szükséges formot. Ennek egy beviteli mezője van, egy TextField, ahova a komment szövegét írjuk. Ez a kommentform a DetailView osztályon belül van felhasználva. Egy komment beküldésekor tárolódik az adatbázisban a Comment modellben a komment szövege, írója (felhasználó), mely képhez írták, beküldési ideje és egy egyedi azonosítója.
 
 #### `UploadCAFFForm`
 ```
-    class UploadCAFFForm(ModelForm)
-        class Meta:
-            model = CAFF
-            fields = ['name', 'content']
+class UploadCAFFForm(ModelForm)
+    class Meta:
+        model = CAFF
+        fields = ['name', 'content']
 ```
 
 Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban meg kell adni egy `textField`-ben a feltölteni kívánt CAFF nevét (`name` field), és tallózni kell egy fájlt(`content` field).
@@ -211,16 +225,16 @@ Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban
 Itt definiáljuk a szükséges szűrőket a lista nézet kereséseihez. A `CAFFListView` használja fel a listázásnál.
 
 ```
-    import django_filters
-    from .models import CAFF
+import django_filters
+from .models import CAFF
 
-    class CAFFFilter(django_filters.FilterSet):
-        class Meta:
-            model = CAFF
-            fields = {
-                'creator': ['icontains'],
-                'name': ['icontains'],
-            }
+class CAFFFilter(django_filters.FilterSet):
+    class Meta:
+        model = CAFF
+        fields = {
+            'creator': ['icontains'],
+            'name': ['icontains'],
+        }
 ````
 ---
 
