@@ -446,6 +446,43 @@ A _test_download_fail_doesnt_exist_ teszt validálja, hogy nem létező CAFF azo
         self.assertEqual(response.status_code, 404)
 
 ```
+
+#### `UploadCAFFFormTestCase`
+Ez az osztály szolgál a feltöltés tesztelésére. A setUp metódus három példa caff fájlt készít elő, illetve egy klienst, aki bejelentkezett az adataival.
+```
+    def setUp(self):
+        self.content_1 = open("example/1.caff", "rb")
+        self.content_2 = open("example/2.caff", "rb")
+        self.content_3 = open("example/3.caff", "rb")
+        self.uploaded_file_1 = SimpleUploadedFile("example/2.caff", self.content_1.read())
+        self.uploaded_file_2 = SimpleUploadedFile("example/1.caff", self.content_2.read())
+        self.uploaded_file_3 = SimpleUploadedFile("example/3.caff", self.content_3.read())
+        self.user = User.objects.create_user(username='admin',
+                                             password='admin')
+        self.c = Client()  # above, from django.test import TestCase,Client
+        self.c.login(username='admin', password='admin')
+
+```
+A test_upload_caff_1 fájl leteszteli, hogy az első példafájl sikeresen feltöltődött-e.
+```
+ def test_upload_caff_1(self):
+        response = self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_1})
+        self.assertEqual(response.status_code, 302)
+```
+
+A test_upload_caff_2 fájl leteszteli, hogy az második példafájl sikeresen feltöltődött-e.
+```
+def test_upload_caff_2(self):
+        response = self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_2})
+        self.assertEqual(response.status_code, 302)
+```
+
+A test_upload_caff_3 fájl leteszteli, hogy az harmadik példafájl az elvárásoknak megfelelően nem töltődött fel.
+```
+def test_upload_caff_3(self):
+        response = self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_3})
+        self.assertEqual(response.status_code, 200)
+```
 ---
 
 ## Template-ek
