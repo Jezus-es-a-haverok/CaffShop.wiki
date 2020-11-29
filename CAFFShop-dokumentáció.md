@@ -108,7 +108,7 @@ Két adatbázis táblát definiáltunk. Egyik a `Comment`, másik a `Caff`.
 - `date` - komment létrehozási dátuma - típusa
 - `active` - komment bool típusú mezeje, ezzel kikapcsolható a komment megjelenítése a törlése nélkül.
 
-Az a tábla `date` és `id` alapján rendezett.  
+Ez a tábla `date` és `id` alapján rendezett.  
 
 #### A `Caff` tábla oszlopai:      
 
@@ -131,7 +131,7 @@ Ez a tábla `upload_date` szerint rendezett.
 
 ### `urls.py`
 
-Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk egy szabályt ahogyan az url-jét megkapja.
+Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk egy szabályt, ahogyan az url-jét megkapja.
 
 ``` 
     from django.urls import path  
@@ -153,7 +153,7 @@ Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk eg
 
 ### `views.py`
 
-Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Például a CAFF parser-ünket, a modelleke és egyéb **Django** specifikus dependenciákat.
+Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Például a _CAFFparser_-ünket, a modelleket és egyéb **Django** specifikus dependenciákat.
 
 ```
     from django.utils import timezone
@@ -180,7 +180,7 @@ Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Példá
 
 #### `CAFFListView`
 
-A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` által megszürt CAFF fájlokat.
+A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` által megszűrt CAFF fájlokat.
 
 ```
     class CAFFListView(ListView):
@@ -195,7 +195,7 @@ A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` �
 ```
 #### `upload_caff`
 
-Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fálj-t átfuttatva a CAFF parser-ünkön mentjük az adatbázisba, a belőle kinyert metaadatokkal együtt.
+Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fáljt átfuttatva a _CAFFparser_-ünkön mentjük az adatbázisba, a belőle kinyert metaadatokkal együtt.
 
 ```
     @login_required
@@ -208,7 +208,7 @@ Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fálj-t
 ```
 #### `caff_detailview`
 
-Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról. Emellett a hozzáfűzött kommenteket. A nézetben a `CommentForm` segítségével komment is hozzáfűzhető a CAFF-hoz.
+Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról, valamint a hozzáfűzött kommenteket. A nézetben a `CommentForm` segítségével komment is hozzáfűzhető a CAFF-hoz.
 
 ```
     @login_required
@@ -254,7 +254,7 @@ Itt definiáljuk a szükséges beviteli formokat. Importáljuk a szükséges mod
             fields = ("text",)
 ```
 
-A CommentForm létrehozza a kommenteléshez szükséges formot. Ennek egy beviteli mezője van, egy TextField, ahova a komment szövegét írjuk. Ez a kommentform a DetailView osztályon belül van felhasználva. Egy komment beküldésekor tárolódik az adatbázisban a Comment modellben a komment szövege, írója (felhasználó), mely képhez írták, beküldési idő és egy egyedi azonosítója.
+A CommentForm létrehozza a kommenteléshez szükséges formot. Ennek egy beviteli mezője van, egy TextField, ahova a komment szövegét írjuk. Ez a kommentform a DetailView osztályon belül van felhasználva. Egy komment beküldésekor tárolódik az adatbázisban a Comment modellben a komment szövege, írója (felhasználó), mely képhez írták, beküldési ideje és egy egyedi azonosítója.
 
 #### `UploadCAFFForm`
 ```
@@ -270,7 +270,7 @@ Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban
 
 ### `filters.py`
 
-Itt definiáljuk a szükséges szürőket a lista nézet kereséseihez. A `CAFFListView` használja fel a listázásnál.
+Itt definiáljuk a szükséges szűrőket a lista nézet kereséseihez. A `CAFFListView` használja fel a listázásnál.
 
 ```
     import django_filters
@@ -301,7 +301,7 @@ A különböző `view`-k különböző Template-eket használnak fel a böngész
 
 ### `caff_list.html`
 
-Ez a Template felelős azért, hogy a listanézetünk rácsosz szerkezetben megjelenjen.
+Ez a Template felelős azért, hogy a listanézetünk rácsos szerkezetben megjelenjen.
 
 ```
     <style type="text/css">
@@ -368,7 +368,7 @@ Ez a Template felelős azért, hogy a listanézetünk rácsosz szerkezetben megj
 
 ### `caff_detailView.html`
 
-A detailView Template-ben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, vissza lépésre és komment írásra. A komment bevitelimező előtt listázzuk az összes képhez tartozó kommentet.
+A detailView Template-ben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, visszalépésre és komment írásra. A komment beviteli mező előtt listázzuk az összes képhez tartozó kommentet.
 
 ```
     {% extends "base_generic.html" %}
