@@ -1,3 +1,32 @@
+# CAFF Parser
+## Általános
+C++-ban implementált könyvtár, melyet Python module-ként fordítunk és használunk. A Makefile-ban sok féleképpen le lehet fordítani a könyvtárat, lehet sima C++ osztott könytárként (az AFL fuzzoláshoz ez kellett), Windows-ra is lehet fordítani, de ezt nem támogatjuk. Fordításra a GCC (G++) fordítót használjuk, különböző biztonsági kapcsolók alkalmazásával (-z noexecstack -pie -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now -fstack-protector-all).
+## Használat
+A modul használatához meg kell hívni a parse függvényt a CAFF fájl tartalmával, ennek hatására a parser feldolgozza a fájlt és visszaad egy CAFF objektumot. Az objektumon az alábbi getter-ek hívhatóak az információk kinyeréséhez:
+
+* getCode() - Hibakód, ha nem OK, akkor hiba történt.
+* getCreator() - Készítő neve.
+* getYear() - Készülése év.
+* getMonth() - Készülés hónapja.
+* getDay() - Készülés napja.
+* getHour() - Készülés órája.
+* getMin() - Készülés perce.
+* getTags() - CIFF-ekben található tagek.
+* getCaptions() - CIFF-ekben található címek.
+* getThumbnail() - Az első CIFF fájlban található két RGB sorozat formájában.
+* getWidth() - A kinyert kép szélessége.
+* getHeight() - A kinyert kép magassága.
+
+## Biztonsági megfontolások
+A Parser-t C++-ban implementáltuk és nem C-ben, így biztonságos standard könyvtárat tudjuk használni. A heapet közvetlenül nem használjuk (csak beépített típusokkal). A parser a feldolgozás során folyamatos ellenőrzi az egyes elemek méretét és emiatt nem is olvas túl a fájlon, ha bárhol nem felel meg valami a specifikációnak, akkor hibával tér vissza.
+
+## Működés
+A Header feldolgozásával kezd, ebből kiolvas alapvető méret információkat, majd a a credits blokkot olvassa ki, ezt követően a CAFF blokkot. Egyesével végig megy a CAFF blokkban található CIFF fájlokon (az elsőből kiolvassa a képet, ha nincs benne, akkor következől, stb.). Az egyes blokkok típusának az adottnak kell lennie, a sorrend nem változhat. Az összes CIFF végolvasásra kerül, hogy ellenőrizzük a fájl helyességét, mindegyikből kimentjük a tage-eket és a caption-öket, itt se olvashatunk túl, mert ha nincs ott a megfelelő zárókarakter és túlolvasnánk a fájlon, akkor hibásnak tekintjük a fájlt.
+
+A forrásban készültek Doxygen-hez kommentek, melyket a makefile segítségével is előállíthatunk.
+
+A parser AFL-ben fuzzoltuk, ez kihozott egy hibát (ki maradt egy hossz ellenőrzés). Ezt javítottuk.
+
 # Megvalósított biztonsági funkciók
 - CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
 - Bandit: A Bandit eszközt használtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat, és ezekből egy absztrakt szintaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
