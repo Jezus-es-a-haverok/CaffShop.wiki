@@ -5,9 +5,16 @@ bevezető
 # Biztonsági funkciók
 - CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
 - Bandit: A Bandit eszközt hassználtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat éss ezekből egy absztrakt szitaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
-- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data 
-- jelszóerősség
-- admint csak admin hozhat létre
+- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data metóduson keresztül kérjük le a kapott adatokat. Ez egyrészt alapértelmezett validációt végez, másrészt egységes formátumra hozza a beviteli mezőket, amely könnyebbé teszi a kezelésüket.
+- Jelszóvalidálás: A felhasználók által használt jelszóval szemben számos követelményt állítunk:
+  * A jelszó nem lehet túlzottan hasonló a személyes adatokhoz.
+  * A jelszónak legalább 8 karakterből kell állnia.
+  * A jelszónak nem lehet gyakran használt jelszónak lennie.
+  * A jelszónak legalább 1 numerikus karaktert tartalmaznia kell.
+  * A jelszónak legalább 1 nagybetűs karaktert tartalmaznia kell.
+  * A jelszónak legalább 1 kisbetűs karaktert tartalmaznia kell.
+  * A jelszónak legalább egy speciális karaktert tartalmaznia kell az alábbiak közül: ()[]{}|\`~!@#$%^&*_-+=;:'",<>./?
+- Admin létrehozása: Admin felhasználót nem lehetséges külsősként létrehozni, csak egy már másik admin felhasználó tud létrehozni új admint.
 - XSS protection
 - CSRF protection
 - SQL injection protection
@@ -30,7 +37,7 @@ admin.site.register(Comment)
 admin.site.register(CAFF)
 
 ```
-Az adminisztrációs oldal felhasználói felülete elérése nem feltétlenül egyértelmű, így ezt részletesebben is kifejtjük. Új adminisztrátort csak meglévő adminisztrátor hozhat létre (python3 manage.py createsuperuser paranccsal). Az adminisztrátori oldalt a /admin url-en lehet elérni, ahol az adminisztrátor felhasználónevével és jelszavával léphet be. Az adminisztrátori oldal működése ezen ponton túl már egyértelmű és intuitív.
+Az adminisztrációs oldal felhasználói felülete elérése nem feltétlenül egyértelmű, így ezt részletesebben is kifejtjük. Új adminisztrátort csak meglévő adminisztrátor hozhat létre. Az adminisztrátori oldalt a /admin url-en lehet elérni, ahol az adminisztrátor felhasználónevével és jelszavával léphet be. Az adminisztrátori oldal működése ezen ponton túl már egyértelmű és intuitív.
 
 ---
 ---
