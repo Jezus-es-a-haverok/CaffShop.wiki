@@ -2,22 +2,7 @@
 
 bevezető
 
-## Django architektúra
-
-valami
-
----
-## Django működés
-
-valami
-
----
 ## Django biztonsági funkciói
-
-valami
-
----
-## Django könyvtárak
 
 valami
 
@@ -152,30 +137,7 @@ Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk eg
 
 ### `views.py`
 
-Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Például a _CAFFparser_-ünket, a modelleket és egyéb **Django** specifikus dependenciákat.
-
-```
-    from django.utils import timezone
-    from django.views.generic.list import ListView
-    from django.views.generic.detail import DetailView
-    from django.contrib.auth.decorators import login_required
-    from .filters import CAFFFilter
-    from .models import CAFF
-    from .models import Comment
-    from django.http import HttpResponseRedirect
-    from django.http import FileResponse
-    from django.shortcuts import render, get_object_or_404
-    from .forms import UploadCAFFForm
-    from .forms import CommentForm
-    import datetime
-    from PIL import Image
-    from django.core.files import File as DjangoFile
-    import numpy as np
-    import sys
-    import io
-    sys.path.append("../lib")
-    import libcaffparser
-```
+Definiáljuk a különböző nézeteket, és funkciójukat.
 
 #### `CAFFListView`
 
@@ -237,14 +199,7 @@ Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön Templa
 
 ### `forms.py`
 
-Itt definiáljuk a szükséges beviteli formokat. Importáljuk a szükséges modelleket és a **Django** specifikus dependenciát.
-
-```
-    from django.forms import ModelForm
-    from .models import comment
-    from .models import CAFF
-```
-
+Itt definiáljuk a szükséges beviteli formokat. 
 #### `CommentForm`
 ```
     class CommentForm(ModelForm)
