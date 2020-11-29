@@ -180,10 +180,10 @@ Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról, 
 
     ...
 
-        return render(request, template_name, {'caff': caff,
-                                               'comments': comments,
-                                               'new_comment': new_comment,
-                                               'comment_form': comment_form})
+    return render(request, template_name, {'caff': caff,
+                                            'comments': comments,
+                                            'new_comment': new_comment,
+                                            'comment_form': comment_form})
 ```
 #### `caff_download`
 
@@ -254,142 +254,23 @@ kódblokkok
 
 ## Template-ek
 
-A különböző `view`-k különböző Template-eket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
+A különböző `view`-k különböző html Template-eket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
 
-### `caff_list.html`
+#### `caff_list.html`
 
 Ez a Template felelős azért, hogy a listanézetünk rácsos szerkezetben megjelenjen.
 
-```
-    <style type="text/css">
-        a.upload {
-            display: inline-block;
-            margin-bottom: 15px;
-            font-size: larger;
-        }
-        ul {
-            list-style-type: none;
-            padding: 0;
-            margin: 0 auto;
-            text-align: center;
-        }
-        li {
-            margin-top: 5px;
-            margin-bottom: 15px;
-        }
-        ul>div {
-            display: inline-block;
-            vertical-align: top;
-            padding: 20px;
-        }
-        img {
-            max-height: 200px;
-            width: auto;
-        }
-    </style>
-
-    {% extends "base_generic.html" %}
-    {% load bootstrap %}
-
-    {% block content %}
-    <h1>CAFF files</h1>
-
-    <div class="container">
-
-        <form method="GET">
-            <a class="upload" href="/webshop/upload/">Upload new CAFF</a>
-            {{ filter.form|bootstrap }}
-            <button type="submit" class="btn btn-primary">Search</button>
-        </form>
-
-        <ul>
-        {% for caff in filter.qs %}
-            <div>
-                {% if caff.thumbnail == None %}
-                    <img src="" alt="itt kene lennie a kepnek">
-                {% else %}
-                    <img src="{{ caff.thumbnail.url }}" alt="itt kene lennie a kepnek">
-                {% endif %}
-                <li>{{ caff.name }} - {{ caff.creator }}</li>
-                <a class="btn btn-primary  btn-lg" href="/webshop/{{ caff.id }}/ ">Details</a>
-            </div>
-        {% empty %}
-            <li>No CAFF files yet.</li>
-        {% endfor %}    
-        </ul>
-
-    </div>
-    {% endblock %}
-```
 ---
 
-### `caff_detailView.html`
+#### `caff_detailView.html`
 
 A detailView Template-ben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, visszalépésre és komment írásra. A komment beviteli mező előtt listázzuk az összes képhez tartozó kommentet.
 
-```
-    {% extends "base_generic.html" %}
-    {% load crispy_forms_tags %}
-
-    {% block content %}
-    <h1>{{ caff.name }}</h1>
-    <p>Uploader: {{ caff.user }}</p>
-    <p>Upload date: {{ caff.upload_date }}</p>
-    <p>Creator: {{ caff.creator }}</p>
-    <p>Creation date: {{ caff.creation_date }}</p>
-
-    <p>
-         {% if caff.thumbnail == None %}
-                <img src="" alt="itt kene lennie a kepnek">
-            {% else %}
-                <img src="{{ caff.thumbnail.url }}" alt="itt kene lennie a kepnek">
-            {% endif %}
-    </p>
-
-    <a class="btn btn-primary  btn-lg" href="/webshop/download/{{ caff.id }}/ ">Download</a>
-    <a class="btn btn-primary  btn-lg" href="/webshop/">Back</a>
-
-    {% for comment in comments %}
-            <div class="comments" style="padding: 10px;">
-              <p class="font-weight-bold">
-                  {{ comment.user }}
-                <span class=" text-muted font-weight-normal">
-                 {{ comment.date }}
-               </span>
-             </p>
-             {{ comment.text| linebreaks }}
-           </div>
-    {% endfor %}
-
-    <div class="card-body">
-            <h3>Leave a comment</h3>
-            <form method="post" style="margin-top: 1.3em;">
-            {{ comment_form.as_p }}
-            {% csrf_token %}
-            {{ form|crispy }}
-
-            <button type="submit" class="btn btn-primary  btn-lg">Submit</button>
-        </form>
-    </div>
-{% endblock %}
-```
 ---
 
-### `upload.html`
+#### `upload.html`
 
-asdfjlédsaélfdsaklfdasjkjfasdkadflsésjlkfdajklsdfakljdasfé
+A felhasználók ebben a nézetben tölthetnek fel CAFF fájlokat.
 
-```
-    {% extends "base_generic.html" %}
-
-    {% block content %}
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{form.as_p}}
-    
-        <input class="btn btn-primary" type="submit" name="Upload" />
-    </form>
-    {% endblock %}
-```
 ---
 ---
