@@ -2,11 +2,11 @@
 
 **bevezető**
 
----
 
+# Modellek és nézetek
 ## `apps.py`
 
-**bezeveto**
+**magyarázó szöveg**
 
 ```
     from django.apps import AppConfig
@@ -15,14 +15,11 @@
     class WebshopConfig(AppConfig):
         name = 'webshop'
 ```
-
-**magyarázó szöveg**
-
 ---
 
 ## `admin.py`
 
-**bevezeto szoveg**
+**magyarázó szöveg**
 
 ```
 from django.contrib import admin
@@ -31,9 +28,6 @@ from .models import Comment, CAFF
 admin.site.register(Comment)
 admin.site.register(CAFF)
 ```
-
-**magyarázó szöveg**
-
 ---
 
 ## `models.py`
@@ -74,7 +68,7 @@ Ez a tábla `upload_date` szerint rendezett.
 
 ## `urls.py`
 
-Itt definiáltuk a CAFFShop-ban használt url-eket.
+Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk egy szabályt ahogyan az url-jét megkapja.
 
 ``` 
     from django.urls import path  
@@ -92,37 +86,39 @@ Itt definiáltuk a CAFFShop-ban használt url-eket.
 - `localhost:8000/webshop/upload/` url alatt tölthetünk fel
 - `localhost:8000/webshop/{{ CAFF.id }}/` url alatt érhetők el a részletes nézetei a CAFF-oknak
 - `localhost:8000/webshop/download/{{ CAFF.id }}/` url alatt indítjuk el az adott CAFF letöltését
-
 ---
 
 ## `views.py`
 
-**bevezeto szoveg**
+Felsoroljuk a használni kívánt `view`-khoz szükséges `import`-okat. Például a CAFF parser-ünket, a modelleke és egyéb **Django** specifikus dependenciákat.
 
 ```
-from django.utils import timezone
-from django.views.generic.list import ListView
-from django.views.generic.detail import DetailView
-from django.contrib.auth.decorators import login_required
-from .filters import CAFFFilter
-from .models import CAFF
-from .models import Comment
-from django.http import HttpResponseRedirect
-from django.http import FileResponse
-from django.shortcuts import render, get_object_or_404
-from .forms import UploadCAFFForm
-from .forms import CommentForm
-import datetime
-from PIL import Image
-from django.core.files import File as DjangoFile
-import numpy as np
-import sys
-import io
-sys.path.append("../lib")
-import libcaffparser
+    from django.utils import timezone
+    from django.views.generic.list import ListView
+    from django.views.generic.detail import DetailView
+    from django.contrib.auth.decorators import login_required
+    from .filters import CAFFFilter
+    from .models import CAFF
+    from .models import Comment
+    from django.http import HttpResponseRedirect
+    from django.http import FileResponse
+    from django.shortcuts import render, get_object_or_404
+    from .forms import UploadCAFFForm
+    from .forms import CommentForm
+    import datetime
+    from PIL import Image
+    from django.core.files import File as DjangoFile
+    import numpy as np
+    import sys
+    import io
+    sys.path.append("../lib")
+    import libcaffparser
 ```
 
 ### `CAFFListView`
+
+A `CAFFListView` létrehozza azt a nézetet, amiben felsoroljuk a `CAFFFilter` által megszürt CAFF fájlokat.
+
 ```
     class CAFFListView(ListView):
 
@@ -134,10 +130,10 @@ import libcaffparser
             context['filter'] = CAFFFilter(self.request.GET, queryset=self.get_queryset())
             return context
 ```
-
-**list magyarazo szoveg**
-
 ### `upload_caff`
+
+Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fálj-t átfuttatva a CAFF parser-ünkön mentjük az adatbázisba, a belőle kinyert metaadatokkal együtt.
+
 ```
     @login_required
     def upload_caff(request):
@@ -151,18 +147,24 @@ import libcaffparser
 **upload magyarazo szoveg**
 
 ### `caff_detailview`
+
+Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról. Emellett a hozzáfűzött kommenteket. A nézetben a `CommentForm` segítségével komment is hozzáfűzhető a CAFF-hoz.
+
 ```
     @login_required
     def caff_detailview(request, id):
+
     ...
+
         return render(request, template_name, {'caff': caff,
                                                'comments': comments,
                                                'new_comment': new_comment,
                                                'comment_form': comment_form})
 ```
-**detail magyarazo szoveg**
-
 ### `caff_download`
+
+Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön templét.
+
 ```
     @login_required
     def caff_download(request, id):
@@ -172,14 +174,11 @@ import libcaffparser
 
         return response
 ```
-
-**download magyarazo szoveg**
-
 ---
 
 ## `forms.py`
 
-Itt definiáljuk a szükséges beviteli formokat.
+Itt definiáljuk a szükséges beviteli formokat. Importáljuk a szükséges modelleket és a **Django** specifikus dependenciát.
 
 ```
     from django.forms import ModelForm
@@ -211,33 +210,170 @@ Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban
 
 ## `filters.py`
 
-Itt definiáljuk a szükséges szürőket a lista nézet kereséseihez.
+Itt definiáljuk a szükséges szürőket a lista nézet kereséseihez. A `CAFFListView` használja fel a listázásnál.
 
 ```
-import django_filters
-from .models import CAFF
+    import django_filters
+    from .models import CAFF
 
-class CAFFFilter(django_filters.FilterSet):
-    class Meta:
-        model = CAFF
-        fields = {
-            'creator': ['icontains'],
-            'name': ['icontains'],
-        }
+    class CAFFFilter(django_filters.FilterSet):
+        class Meta:
+            model = CAFF
+            fields = {
+                'creator': ['icontains'],
+                'name': ['icontains'],
+            }
 ````
-
-**filterek magyarazo szoveg**
-
 ---
 
 ## `tests.py`
 
-**tesztek bevezeto**
+**magyarázó szöveg**
 
 ```
 kódblokkok
 ```
+---
 
-**magyarázó szöveg**
+# Templétek
 
+A különböző `view`-k különböző templéteket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
+
+## `caff_list.html`
+
+Ez a templét felelős azért, hogy a listanézetünk rácsosz szerkezetben megjelenjen.
+
+```
+    <style type="text/css">
+        a.upload {
+            display: inline-block;
+            margin-bottom: 15px;
+            font-size: larger;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0 auto;
+            text-align: center;
+        }
+        li {
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        ul>div {
+            display: inline-block;
+            vertical-align: top;
+            padding: 20px;
+        }
+        img {
+            max-height: 200px;
+            width: auto;
+        }
+    </style>
+
+    {% extends "base_generic.html" %}
+    {% load bootstrap %}
+
+    {% block content %}
+    <h1>CAFF files</h1>
+
+    <div class="container">
+
+        <form method="GET">
+            <a class="upload" href="/webshop/upload/">Upload new CAFF</a>
+            {{ filter.form|bootstrap }}
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <ul>
+        {% for caff in filter.qs %}
+            <div>
+                {% if caff.thumbnail == None %}
+                    <img src="" alt="itt kene lennie a kepnek">
+                {% else %}
+                    <img src="{{ caff.thumbnail.url }}" alt="itt kene lennie a kepnek">
+                {% endif %}
+                <li>{{ caff.name }} - {{ caff.creator }}</li>
+                <a class="btn btn-primary  btn-lg" href="/webshop/{{ caff.id }}/ ">Details</a>
+            </div>
+        {% empty %}
+            <li>No CAFF files yet.</li>
+        {% endfor %}    
+        </ul>
+
+    </div>
+    {% endblock %}
+```
+---
+
+## `caff_detailView.html`
+
+A detailView templétben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, vissza lépésre és komment írásra. A komment bevitelimező előtt listázzuk az összes képhez tartozó kommentet.
+
+```
+    {% extends "base_generic.html" %}
+    {% load crispy_forms_tags %}
+
+    {% block content %}
+    <h1>{{ caff.name }}</h1>
+    <p>Uploader: {{ caff.user }}</p>
+    <p>Upload date: {{ caff.upload_date }}</p>
+    <p>Creator: {{ caff.creator }}</p>
+    <p>Creation date: {{ caff.creation_date }}</p>
+
+    <p>
+         {% if caff.thumbnail == None %}
+                <img src="" alt="itt kene lennie a kepnek">
+            {% else %}
+                <img src="{{ caff.thumbnail.url }}" alt="itt kene lennie a kepnek">
+            {% endif %}
+    </p>
+
+    <a class="btn btn-primary  btn-lg" href="/webshop/download/{{ caff.id }}/ ">Download</a>
+    <a class="btn btn-primary  btn-lg" href="/webshop/">Back</a>
+
+    {% for comment in comments %}
+            <div class="comments" style="padding: 10px;">
+              <p class="font-weight-bold">
+                  {{ comment.user }}
+                <span class=" text-muted font-weight-normal">
+                 {{ comment.date }}
+               </span>
+             </p>
+             {{ comment.text| linebreaks }}
+           </div>
+    {% endfor %}
+
+    <div class="card-body">
+            <h3>Leave a comment</h3>
+            <form method="post" style="margin-top: 1.3em;">
+            {{ comment_form.as_p }}
+            {% csrf_token %}
+            {{ form|crispy }}
+
+            <button type="submit" class="btn btn-primary  btn-lg">Submit</button>
+        </form>
+    </div>
+{% endblock %}
+```
+---
+
+## `upload.html`
+
+**bevezeto**
+
+asdfjlédsaélfdsaklfdasjkjfasdkadflsésjlkfdajklsdfakljdasfé
+
+```
+    {% extends "base_generic.html" %}
+
+    {% block content %}
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{form.as_p}}
+    
+        <input class="btn btn-primary" type="submit" name="Upload" />
+    </form>
+    {% endblock %}
+```
 ---
