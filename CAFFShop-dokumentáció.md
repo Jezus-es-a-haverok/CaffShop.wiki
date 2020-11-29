@@ -1,7 +1,7 @@
 # Megvalósított biztonsági funkciók
 - CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
 - Bandit: A Bandit eszközt használtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat, és ezekből egy absztrakt szintaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
-- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data - form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data metóduson keresztül kérjük le a kapott adatokat. Ez egyrészt alapértelmezett validációt végez, másrészt egységes formátumra hozza a beviteli mezőket, amely könnyebbé teszi a kezelésüket.
+- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data metóduson keresztül kérjük le. Ez egyrészt alapértelmezett validációt végez, másrészt egységes formátumra hozza a beviteli mezőket, amely könnyebbé teszi a kezelésüket.
 - Jelszóvalidálás: A felhasználók által használt jelszóval szemben számos követelményt állítunk:
   * A jelszó nem lehet túlzottan hasonló a személyes adatokhoz.
   * A jelszónak legalább 8 karakterből kell állnia.
@@ -10,8 +10,8 @@
   * A jelszónak legalább 1 nagybetűs karaktert tartalmaznia kell.
   * A jelszónak legalább 1 kisbetűs karaktert tartalmaznia kell.
   * A jelszónak legalább egy speciális karaktert tartalmaznia kell az alábbiak közül: ()[]{}|\`~!@#$%^&*_-+=;:'",<>./?
-- Admin létrehozása: Admin felhasználót nem lehetséges külsősként létrehozni, csak egy már másik admin felhasználó tud létrehozni új admint.
-- XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} értékek között használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva hogy az adatbázisban tárolt kártékony kódot az oldal kódként értelmezze.
+- Admin létrehozása: Admin felhasználót nem lehetséges külsősként létrehozni, csak egy másik admin felhasználó tud létrehozni új admint.
+- XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} formátumban használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva, hogy az adatbázisban tárolt kártékony kódot az oldal kódként értelmezze.
 - CSRF protection
 - SQL injection protection
 A Django által használt QuerySet objektumok védettek az SQL injekciók ellen, ugyanis minden lekérdezésük paraméterezéssel megy végbe. Egy lekérdezés SQL kódja független annak paramétereitől. Mivel a paramétereket felhasználók adhatják meg, egy mögöttes adatbázis driver escape-eli ezeket.
