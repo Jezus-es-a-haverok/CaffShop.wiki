@@ -2,31 +2,24 @@
 
 bevezető
 
-## Django biztonsági funkciói
-
-valami
+# Biztonsági funkciók
+- CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
+- bandit
+- form.cleaned_data
+- jelszóerősség
+- admint csak admin hozhat létre
+- XSS protection
+- CSRF protection
+- SQL injection protection
+- Clickjacking protection
+- session security
 
 ---
 ---
 # Adminisztrációs felület
-## Modellek és nézetek
-### `valami.py`
 
-valami
+TODO
 
-```
-    kódhelye
-```
----
-
-## Template-ek
-### `valami.html`
-
-valami
-
-```
-    kódhelye
-```
 ---
 ---
 # Regisztrációs és login felület
@@ -52,30 +45,6 @@ asdffdafsd
 
 # Felhasználói felület
 ## Modellek és nézetek
-### `apps.py`
-
-**magyarázó szöveg
-
-```
-from django.apps import AppConfig
-
-class WebshopConfig(AppConfig):
-    name = 'webshop'
-```
----
-
-### `admin.py`
-
-**magyarázó szöveg
-
-```
-from django.contrib import admin
-from .models import Comment, CAFF
-
-admin.site.register(Comment)
-admin.site.register(CAFF)
-```
----
 
 ### `models.py`
 
@@ -221,7 +190,7 @@ A CommentForm létrehozza a kommenteléshez szükséges formot. Ennek egy bevite
             fields = ['name', 'content']
 ```
 
-Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban meg kell adni egy `textField`-ben a feltölteni kívánt CAFF nevét (`name` field), és tallózni kell egy fájlt(`content` field). **és ezt nem tudom pontosan.**
+Az UploadCAFFForm létrehozza feltöltéshez szükséges formot. Ebben a formban meg kell adni egy `textField`-ben a feltölteni kívánt CAFF nevét (`name` field), és tallózni kell egy fájlt(`content` field).
 
 ---
 
