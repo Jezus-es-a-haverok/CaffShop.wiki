@@ -72,11 +72,10 @@ asdffdafsd
 **magyarázó szöveg
 
 ```
-    from django.apps import AppConfig
+from django.apps import AppConfig
 
-
-    class WebshopConfig(AppConfig):
-        name = 'webshop'
+class WebshopConfig(AppConfig):
+    name = 'webshop'
 ```
 ---
 
@@ -95,7 +94,7 @@ admin.site.register(CAFF)
 
 ### `models.py`
 
-Két adatbázis táblát definiáltunk. Egyik a `Comment`, másik a `Caff`.
+Két adatbázis táblát definiáltunk, melyekben a CAFF-okat, illetve a kommenteket tároljuk.
 
 #### A `Comment` tábla oszlopai:
 
