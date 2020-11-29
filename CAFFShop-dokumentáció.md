@@ -5,7 +5,7 @@ bevezető
 # Biztonsági funkciók
 - CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
 - Bandit: A Bandit eszközt hassználtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat éss ezekből egy absztrakt szitaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
-- form.cleaned_data
+- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data 
 - jelszóerősség
 - admint csak admin hozhat létre
 - XSS protection
