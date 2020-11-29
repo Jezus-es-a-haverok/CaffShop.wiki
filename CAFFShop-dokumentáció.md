@@ -465,22 +465,45 @@ Ez az osztály szolgál a feltöltés tesztelésére. A setUp metódus három p�
 ```
 A test_upload_caff_1 fájl leteszteli, hogy az első példafájl sikeresen feltöltődött-e.
 ```
- def test_upload_caff_1(self):
+    def test_upload_caff_1(self):
         response = self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_1})
         self.assertEqual(response.status_code, 302)
 ```
 
 A test_upload_caff_2 fájl leteszteli, hogy az második példafájl sikeresen feltöltődött-e.
 ```
-def test_upload_caff_2(self):
+    def test_upload_caff_2(self):
         response = self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_2})
         self.assertEqual(response.status_code, 302)
 ```
 
 A test_upload_caff_3 fájl leteszteli, hogy az harmadik példafájl az elvárásoknak megfelelően nem töltődött fel.
 ```
-def test_upload_caff_3(self):
+    def test_upload_caff_3(self):
         response = self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_3})
+        self.assertEqual(response.status_code, 200)
+```
+
+#### `LoginViewTestCase`
+Ez az osztály szolgál a bejelentkezés tesztelésére. A setUp metódus az adatbázisba elment egy User objektumot az adatbázisba, és előkészít egy klienst a teszteléshez.
+```
+    def setUp(self):
+        self.user = User.objects.create_user(username='admin',
+                                        password='admin')
+        self.c = Client()  # above, from django.test import TestCase,Client
+
+```
+A test_login_valid leteszteli hogy helyes adatokkal sikeres-e a bejelentkezés.
+```
+    def test_login_valid(self):
+        response = self.c.post('/login/', {'username': 'admin', 'password': 'admin'})
+        self.assertEqual(response.status_code, 302)
+```
+
+A test_login_not_validleteszteli hogy helytelen adatokkal sikertelen-e a bejelentkezés.
+```
+    def test_login_not_valid(self):
+        response = self.c.post('/login/', {'username': 'admin', 'password': 'asd'})
         self.assertEqual(response.status_code, 200)
 ```
 ---
