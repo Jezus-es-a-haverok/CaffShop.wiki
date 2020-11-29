@@ -279,6 +279,28 @@ class CAFFFilter(django_filters.FilterSet):
         }
 ````
 ---
+## Template-ek
+
+A különböző `view`-k különböző html Template-eket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
+
+#### `caff_list.html`
+
+Ez a Template felelős azért, hogy a listanézetünk rácsos szerkezetben megjelenjen.
+
+---
+
+#### `caff_detailView.html`
+
+A detailView Template-ben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, visszalépésre és komment írásra. A komment beviteli mező előtt listázzuk az összes képhez tartozó kommentet.
+
+---
+
+#### `upload.html`
+
+A felhasználók ebben a nézetben tölthetnek fel CAFF fájlokat.
+
+---
+---
 
 ## Tesztek
 
@@ -534,27 +556,35 @@ A test_login_not_validleteszteli hogy helytelen adatokkal sikertelen-e a bejelen
         response = self.c.post('/login/', {'username': 'admin', 'password': 'asd'})
         self.assertEqual(response.status_code, 200)
 ```
+
+#### `UserTestCase`
+Az osztály szolgál a user objektum tesztelésére. A test_create_user szolgál annak ellenőrzésére, hogy a jelszó hashelve van tárolva.
+```
+    def test_create_user(self):
+        user = User.objects.create_user(username='john',
+                                        email='jlennon@beatles.com',
+                                        password='glass onion')
+        self.assertEqual(user.username, "john")
+        self.assertEqual(user.email, "jlennon@beatles.com")
+        self.assertNotEqual(user.password, 'glass onion')
+
+```
+A test_create_same_usernames leteszteli, hogy nem lehetnek azonos felhasználók azonos username-vel.
+```
+    def test_create_same_usernames(self):
+        user = User.objects.create_user(username='john',
+                                        email='jlennon@beatles.com',
+                                        password='glass onion')
+        flag = False
+        try:
+            user2 = User.objects.create_user(username='john',
+                                             email='jlennon@beatles.com',
+                                             password='glass onion')
+        except:
+            flag = True
+        finally:
+            self.assertEqual(flag, True)
+```
+
 ---
 
-## Template-ek
-
-A különböző `view`-k különböző html Template-eket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
-
-#### `caff_list.html`
-
-Ez a Template felelős azért, hogy a listanézetünk rácsos szerkezetben megjelenjen.
-
----
-
-#### `caff_detailView.html`
-
-A detailView Template-ben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, visszalépésre és komment írásra. A komment beviteli mező előtt listázzuk az összes képhez tartozó kommentet.
-
----
-
-#### `upload.html`
-
-A felhasználók ebben a nézetben tölthetnek fel CAFF fájlokat.
-
----
----
