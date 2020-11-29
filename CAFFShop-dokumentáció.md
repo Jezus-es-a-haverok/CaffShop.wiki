@@ -231,12 +231,199 @@ Itt definiáljuk a szükséges szűrőket a lista nézet kereséseihez. A `CAFFL
 ````
 ---
 
-### `tests.py`
+## Tesztek
 
-magyarázó szöveg
+#### `register/tests.py`
+
+Ez a fájl tartalmazza a felhaszálói felület különböző nézeteihez tartozó tesztesetek implementációját.
+
+#### `BaseTest`
+
+Ebben az osztályban kerül létrehozásra minden olyan változó, amely az egyes regisztrációs tesztesetek megvalósításához szükséges. Az egyes _user*_ Dictionary objektumok úgy lettek definiálva, hogy azok illeszkedjenek egy adott validációs tesztesetre.
 
 ```
-kódblokkok
+class BaseTest(TestCase):
+    def setUp(self):
+        self.register_url = reverse('register')
+        self.user = {
+            'username': 'test_user',
+            'email': 'test@test.com',
+            'password1': 'TestPassword_1',
+            'password2': 'TestPassword_1'
+        }
+        .
+        .
+        .
+        self.user_password_no_symbol = {
+            'username': 'test_user',
+            'email': 'test@test.com',
+            'password1': 'TestPassword1',
+            'password2': 'TestPassword1'
+        }
+        return super().setUp()
+```
+
+#### `RegisterTest`
+
+Ez az osztály tartalmazza a konkrét teszteseteket megvalósító függvényeket.
+
+A _test_can_view_page_correctly_ függvény azt teszteli, hogy a megfelelő URL-re navigálva valóban megjelenik-e a regisztrációs felület, valamint hogy az a megfelelő HTML template-ből renderelődik.
+
+```
+class RegisterTest(BaseTest):
+    def test_can_view_page_correctly(self):
+        response = self.client.get(self.register_url)
+        self.assertEqual(response.status_code, 200) 
+        self.assertTemplateUsed(response, 'register/register.html')
+        ...
+```
+
+A _test_register_success_ függvény azt teszteli, hogy amennyiben minden követelménynek megfelelnek a regisztrációs adatok, valóban sikeres-e a regisztráció. A teszt sikerességét a 302-es HTTP válasz (FOUND / REDIRECT) jelzi, ugyanis ez jelenti azt, hogy a weboldal átirányít minket a bejelentkező felületre.
+
+```
+    def test_register_success(self):
+        response = self.client.post(self.register_url, self.user, format='text/html')
+        self.assertEqual(response.status_code, 302) # 302 - redirected to /login - SUCCESS
+```
+
+A _test_register_fail_username_taken_ függvény azt teszteli, hogy a regisztráció valóban meghiúsul-e abban az esetben, ha a megadott felhasználónév már foglalt. Ehhez mindössze kétszer próbálunk ugyanazokkal az adatokkal regisztrálni. Itt a teszt sikerességét a 200-as HTTP válasz (OK) jelzi, ugyanis ekkor már a regisztrációs form jelezte a hibát, így nem történik átirányítás a bejelentkező felületre.
+
+```
+    def test_register_fail_username_taken(self):
+        self.client.post(self.register_url, self.user, format='text/html')
+        response = self.client.post(self.register_url, self.user, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+A _test_register_fail_short_password_ függvény validálja, hogy nem megfelelő hosszúságú jelszó megadása esetén nem megy végbe a regisztráció. A teszt kiértékelése az előző tesztesethez hasonlóan működik.
+
+```
+    def test_register_fail_short_password(self):
+        response = self.client.post(self.register_url, self.user_short_password, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+A _test_register_fail_password_too_similar_ függvény a megadott e-mail cím és jelszó hasonlósága esetén validálja, hogy a regisztráció sikertelen.
+
+```
+    def test_register_fail_password_too_similar(self):
+        response = self.client.post(self.register_url, self.user_password_too_similar, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+A _test_register_fail_password_no_digit_ függvény az előző tesztekhez hasonlóan validálja azt az esetet, mikor a megadott jelszó nem tartalmaz számjegyet.
+
+```
+    def test_register_fail_password_no_digit(self):
+        response = self.client.post(self.register_url, self.user_password_no_digit, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+Nagy betűt nem tartalmazó jelszó validációja.
+
+```
+    def test_register_fail_password_no_uppercase(self):
+        response = self.client.post(self.register_url, self.user_password_no_uppercase, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+Kis betűt nem tartalmazó jelszó validációja.
+
+```
+    def test_register_fail_password_no_lowercase(self):
+        response = self.client.post(self.register_url, self.user_password_no_lowercase, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+Speciális karaktert nem tartalmazó jelszó validációja.
+
+```
+    def test_register_fail_password_no_symbol(self):
+        response = self.client.post(self.register_url, self.user_password_no_symbol, format='text/html')
+        self.assertEqual(response.status_code, 200) # 200 - stayed at the same endpoint - FAIL
+        self.assertTemplateUsed(response, 'register/register.html')
+```
+
+#### `webshop/tests.py`
+
+Ez a fájl tartalmazza a konkrét alkalmazás felhasználói felületeinek tesztjeit.
+
+#### `DetailBaseTest`
+
+Ebben az osztályban kerül létrehozásra minden olyan változó, amely a feltöltött CAFF fájlok részleteit mutató felületet tesztelik. Ezek többek között tartalmaznak CAFF fájl feltöltést, felhasználó létrehozását és bejelentkezést.
+
+```
+
+class DetailBaseTest(TestCase):
+    def setUp(self):
+        self.content_1 = open("example/1.caff", "rb")
+        self.uploaded_file_1 = SimpleUploadedFile("example/1.caff", self.content_1.read())
+        self.user = User.objects.create_user(username='admin', password='admin')
+        self.c = Client()  # above, from django.test import TestCase,Client
+        self.c.login(username='admin', password='admin')
+        self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_1})
+        self.caff = CAFF.objects.get(name='admin')
+        self.detail_url = '/webshop/' + str(self.caff.id) + '/'
+        self.download_url = '/webshop/download/' + str(self.caff.id) + '/'
+        self.comment = {
+            'text': 'test_comment'
+        }
+
+```
+
+#### `DetailTest`
+
+Ez az osztály tartalmazza a konkrét teszteseteket a CAFF részlet felülettel kapcsolatban. Az első függvény azt teszteli, hogy a felület a megfelelő URL-re navigálva valóban elérhető-e.
+
+```
+class DetailTest(DetailBaseTest):
+    def test_can_view_detail_page(self):
+        response = self.c.get(self.detail_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'webshop/caff_detailView.html')
+```
+
+A _test_fail_doesnt_exist_ függvény teszteli, hogy hibás CAFF azonosító lekérésekor valóban HTTP 404 választ kapunk.
+
+```
+    def test_fail_doesnt_exist(self):
+        CAFF.objects.all().delete()
+        response = self.c.get(self.detail_url)
+        self.assertEqual(response.status_code, 404)
+```
+
+A _test_comment_success_ függvény teszteli, hogy egy CAFF fájlhoz való hozzászólás írása sikeresen végbemegy, valamint hogy az adott szöveggel ténylegesen létrejön a Komment objektum.
+
+```
+    def test_comment_success(self):
+
+        response = self.c.post(self.detail_url, self.comment, format='text/html')
+        self.assertIsNotNone(Comment.objects.get(text=self.comment['text']))
+        self.assertEqual(response.status_code, 200)
+```
+
+Az alábbi függvény egy CAFF fájl sikeres letöltését hivatott tesztelni.
+
+```
+    def test_download_success(self):
+        response = self.c.get(self.download_url)
+        self.assertEqual(response.status_code, 200)
+```
+
+A _test_download_fail_doesnt_exist_ teszt validálja, hogy nem létező CAFF azonosítót átadva a letöltés URL után HTTP 404 választ kapunk.
+
+```
+    def _test_download_fail_doesnt_exist_(self):
+        CAFF.objects.all().delete()
+        response = self.c.get(self.download_url)
+        self.assertEqual(response.status_code, 404)
+
 ```
 ---
 
