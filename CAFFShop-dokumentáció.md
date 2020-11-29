@@ -14,8 +14,9 @@
 - XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} értékek között használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva hogy az adatbázisban tárolt kártékony kódot az oldal kódként értelmezze.
 - CSRF protection
 - SQL injection protection
+A Django által használt QuerySet objektumok védettek az SQL injekciók ellen, ugyanis minden lekérdezésük paraméterezéssel megy végbe. Egy lekérdezés SQL kódja független annak paramétereitől. Mivel a paramétereket felhasználók adhatják meg, egy mögöttes adatbázis driver escape-eli ezeket.
 - Clickjacking protection
-- session security
+A Django clickjacking elleni védelmet is tartalmaz, egy X-Frame-Options middleware formájában, amely egy azt támogató böngésző esetén képes megakadályozni, hogy egy weboldal egy frame-en belül renderelődjön.
 
 ---
 ---
