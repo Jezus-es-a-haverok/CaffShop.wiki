@@ -15,7 +15,7 @@ bevezető
   * A jelszónak legalább 1 kisbetűs karaktert tartalmaznia kell.
   * A jelszónak legalább egy speciális karaktert tartalmaznia kell az alábbiak közül: ()[]{}|\`~!@#$%^&*_-+=;:'",<>./?
 - Admin létrehozása: Admin felhasználót nem lehetséges külsősként létrehozni, csak egy már másik admin felhasználó tud létrehozni új admint.
-- XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} értékek között használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva 
+- XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} értékek között használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva hogy az adatbázisban tárolt kártékony kódot az oldal kódként értelmezze.
 - CSRF protection
 - SQL injection protection
 - Clickjacking protection
