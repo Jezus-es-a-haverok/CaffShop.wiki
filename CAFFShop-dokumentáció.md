@@ -20,9 +20,9 @@ A Django által használt QuerySet objektumok védettek az SQL injekciók ellen,
 A Django clickjacking elleni védelmet is tartalmaz, egy X-Frame-Options middleware formájában, amely egy azt támogató böngésző esetén képes megakadályozni, hogy egy weboldal egy frame-en belül renderelődjön.
 - SSL/HTTPS:
 A Django több javaslatot is tesz a webalkalmazás biztonságosabbá tételére HTTPS segítségével.
-* * SECURE_SSL_REDIRECT használata, hogy a HTTP fölötti kérések átirányuljanak HTTPS-re
-* * biztonságos sütik használata
-* * HTTP Strict Transport Security használata
+  * SECURE_SSL_REDIRECT használata, hogy a HTTP fölötti kérések átirányuljanak HTTPS-re
+  * biztonságos sütik használata
+  * HTTP Strict Transport Security használata
 
 ---
 ---
