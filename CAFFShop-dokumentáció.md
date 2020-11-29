@@ -34,7 +34,7 @@ valami
 ```
 ---
 
-## Templétek
+## Template-ek
 ### `valami.html`
 
 valami
@@ -55,7 +55,7 @@ fdasfsdafa
 ```
 ---
 
-## Templétek
+## Template-ek
 ### `valami.html`
 asdffdafsd
 
@@ -223,7 +223,7 @@ Ebben a nézetben megjelenítünk minden információt az adott CAFF fáljról. 
 ```
 #### `caff_download`
 
-Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön templét.
+Ez a nézet csupán elindítja a letöltést. Nem tartozik hozzá külön Template.
 
 ```
     @login_required
@@ -295,13 +295,13 @@ kódblokkok
 ```
 ---
 
-## Templétek
+## Template-ek
 
-A különböző `view`-k különböző templéteket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
+A különböző `view`-k különböző Template-eket használnak fel a böngészőben megjelenített végleges elrendezés elkészítéséhez.
 
 ### `caff_list.html`
 
-Ez a templét felelős azért, hogy a listanézetünk rácsosz szerkezetben megjelenjen.
+Ez a Template felelős azért, hogy a listanézetünk rácsosz szerkezetben megjelenjen.
 
 ```
     <style type="text/css">
@@ -368,7 +368,7 @@ Ez a templét felelős azért, hogy a listanézetünk rácsosz szerkezetben megj
 
 ### `caff_detailView.html`
 
-A detailView templétben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, vissza lépésre és komment írásra. A komment bevitelimező előtt listázzuk az összes képhez tartozó kommentet.
+A detailView Template-ben meghivatkozunk minden szükséges metaadatot a CAFF-ról, hogy meg tudjuk jeleníteni, valamint ezek után definiálunk még felületet a letöltésre, vissza lépésre és komment írásra. A komment bevitelimező előtt listázzuk az összes képhez tartozó kommentet.
 
 ```
     {% extends "base_generic.html" %}
