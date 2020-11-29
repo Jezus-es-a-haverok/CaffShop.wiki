@@ -1,7 +1,7 @@
 # Megvalósított biztonsági funkciók
 - CAFFparser: beolvasott bájtok méretének ellenőrzése, afl, valgrind
 - Bandit: A Bandit eszközt használtuk, hogy gyakori biztonsági hibákat keressünk a Python kódunkban. Ehhez a Bandit feldolgozza a fájlokat, és ezekből egy absztrakt szintaxisfát épít, amelyen futtatja a megfelelő pluginokat, és az eredményről egy jelentést készít. A program végleges verziójában az egyetlen talált probléma a tesztek esetén a jelszavak szövegként való tárolása volt.
-- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data metóduson keresztül kérjük le. Ez egyrészt alapértelmezett validációt végez, másrészt egységes formátumra hozza a beviteli mezőket, amely könnyebbé teszi a kezelésüket.
+- form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data - form.cleaned_data: A formok esetén a kapott adatokat a cleaned_data metóduson keresztül kérjük le a kapott adatokat. Ez egyrészt alapértelmezett validációt végez, másrészt egységes formátumra hozza a beviteli mezőket, amely könnyebbé teszi a kezelésüket.
 - Jelszóvalidálás: A felhasználók által használt jelszóval szemben számos követelményt állítunk:
   * A jelszó nem lehet túlzottan hasonló a személyes adatokhoz.
   * A jelszónak legalább 8 karakterből kell állnia.
@@ -10,11 +10,19 @@
   * A jelszónak legalább 1 nagybetűs karaktert tartalmaznia kell.
   * A jelszónak legalább 1 kisbetűs karaktert tartalmaznia kell.
   * A jelszónak legalább egy speciális karaktert tartalmaznia kell az alábbiak közül: ()[]{}|\`~!@#$%^&*_-+=;:'",<>./?
-- Admin létrehozása: Admin felhasználót nem lehetséges külsősként létrehozni, csak egy másik admin felhasználó tud létrehozni új admint.
-- XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} formátumban használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva, hogy az adatbázisban tárolt kártékony kódot az oldal kódként értelmezze.
-- CSRF protection
-- SQL injection protection: A Django által használt QuerySet objektumok védettek az SQL injekciók ellen, ugyanis minden lekérdezésük paraméterezéssel megy végbe. Egy lekérdezés SQL kódja független annak paramétereitől. Mivel a paramétereket felhasználók adhatják meg, egy mögöttes adatbázis driver escape-eli ezeket.
-- Clickjacking protection: A Django clickjacking elleni védelmet is tartalmaz, egy X-Frame-Options middleware formájában, amely egy azt támogató böngésző esetén képes megakadályozni, hogy egy weboldal egy frame-en belül renderelődjön.
+- Admin létrehozása: Admin felhasználót nem lehetséges külsősként létrehozni, csak egy már másik admin felhasználó tud létrehozni új admint.
+- XSS protection: Az adatbázisból kiolvasott értékeket a {{_value_}} értékek között használva a Django automatikus HTML escaping funkciót használ, ezzel meggátolva hogy az adatbázisban tárolt kártékony kódot az oldal kódként értelmezze.
+- CSRF protection:
+A Django beépített védelemmel rendelkezik a legtöbb fajta CSRF támadás ellen. Ez a védelem minden POST kérésben egy secret ellenőrzésével történik, ezzel meggátolva, hogy valaki újrajátszon egy form POST műveletet, melyet egy másik felhasználó a tudomásán kívül elküldhet.
+- SQL injection protection:
+A Django által használt QuerySet objektumok védettek az SQL injekciók ellen, ugyanis minden lekérdezésük paraméterezéssel megy végbe. Egy lekérdezés SQL kódja független annak paramétereitől. Mivel a paramétereket felhasználók adhatják meg, egy mögöttes adatbázis driver escape-eli ezeket.
+- Clickjacking protection:
+A Django clickjacking elleni védelmet is tartalmaz, egy X-Frame-Options middleware formájában, amely egy azt támogató böngésző esetén képes megakadályozni, hogy egy weboldal egy frame-en belül renderelődjön.
+- SSL/HTTPS:
+A Django több javaslatot is tesz a webalkalmazás biztonságosabbá tételére HTTPS segítségével.
+* SECURE_SSL_REDIRECT használata, hogy a HTTP fölötti kérések átirányuljanak HTTPS-re
+* biztonságos sütik használata
+* HTTP Strict Transport Security használata
 
 ---
 ---
@@ -366,64 +374,6 @@ Speciális karaktert nem tartalmazó jelszó validációja.
 #### `webshop/tests.py`
 
 Ez a fájl tartalmazza a konkrét alkalmazás felhasználói felületeinek tesztjeit.
-
-#### `ListBaseTest`
-Ez az osztály valósítja meg a ListView tesztelését. A setUp függvény feltölti a kettő jó caff fájlt admin és alma neveken.
-```
-    def setUp(self):
-        self.content_1 = open("example/1.caff", "rb")
-        self.content_2 = open("example/2.caff", "rb")
-        self.content_3 = open("example/3.caff", "rb")
-        self.uploaded_file_1 = SimpleUploadedFile("example/1.caff", self.content_1.read())
-        self.uploaded_file_2 = SimpleUploadedFile("example/2.caff", self.content_2.read())
-        self.uploaded_file_3 = SimpleUploadedFile("example/3.caff", self.content_3.read())
-        self.user = User.objects.create_user(username='admin', password='admin')
-        self.c = Client()  # above, from django.test import TestCase,Client
-        self.c.login(username='admin', password='admin')
-        self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_1})
-        self.caff = CAFF.objects.get(name='admin')
-        self.c.post('/webshop/upload/', {'name': 'alma', 'content': self.uploaded_file_2})
-        self.caff2 = CAFF.objects.get(name='admin')
-```
-
-A test_basic_view metódus leteszteli, hogy mindkét feltöltött caff fájl megjelenik-e a listában.
-```
-    def test_basic_view(self):
-        response = self.c.get('/webshop/')
-        self.assertIn(b"<li>admin - Test Creator</li>", response.content)
-        self.assertIn(b"<li>alma - Second_Creator</li>", response.content)
-```
-
-A test_name_filter1 metódus leteszteli, hogy ha a keresésnél a name-nél az alma szót írjuk be, csak az alma nevű caff fájl jelenik meg.
-```
-    def test_name_filter1(self):
-        response = self.c.get('/webshop/?creator__icontains=&name__icontains=alma')
-        self.assertNotIn(b"<li>admin - Test Creator</li>", response.content)
-        self.assertIn(b"<li>alma - Second_Creator</li>", response.content)
-```
-A test_name_filter1 metódus leteszteli, hogy ha a keresésnél a name-nél az admin szót írjuk be, csak az admin nevű caff fájl jelenik meg.
-```
-    def test_name_filter2(self):
-        response = self.c.get('/webshop/?creator__icontains=&name__icontains=admin')
-        self.assertIn(b"<li>admin - Test Creator</li>", response.content)
-        self.assertNotIn(b"<li>alma - Second_Creator</li>", response.content)
-```
-
-A test_creator_filter1 metódus leteszteli, hogy ha a keresésnél a creatornál a Second szót írjuk be, csak az alma nevű caff fájl jelenik meg.
-```
-    def test_creator_filter1(self):
-        response = self.c.get('/webshop/?creator__icontains=Second&name__icontains')
-        self.assertNotIn(b"<li>admin - Test Creator</li>", response.content)
-        self.assertIn(b"<li>alma - Second_Creator</li>", response.content)
-```
-
-A test_creator_filter2 metódus leteszteli, hogy ha a keresésnél a creatornál a Test szót írjuk be, csak az admin nevű caff fájl jelenik meg.
-```
-    def test_creator_filter2(self):
-        response = self.c.get('/webshop/?creator__icontains=Test&name__icontains')
-        self.assertIn(b"<li>admin - Test Creator</li>", response.content)
-        self.assertNotIn(b"<li>alma - Second_Creator</li>", response.content)
-```
 
 #### `DetailBaseTest`
 
