@@ -369,6 +369,64 @@ Speciális karaktert nem tartalmazó jelszó validációja.
 
 Ez a fájl tartalmazza a konkrét alkalmazás felhasználói felületeinek tesztjeit.
 
+#### `ListBaseTest`
+Ez az osztály valósítja meg a ListView tesztelését. A setUp függvény feltölti a kettő jó caff fájlt admin és alma neveken.
+```
+    def setUp(self):
+        self.content_1 = open("example/1.caff", "rb")
+        self.content_2 = open("example/2.caff", "rb")
+        self.content_3 = open("example/3.caff", "rb")
+        self.uploaded_file_1 = SimpleUploadedFile("example/1.caff", self.content_1.read())
+        self.uploaded_file_2 = SimpleUploadedFile("example/2.caff", self.content_2.read())
+        self.uploaded_file_3 = SimpleUploadedFile("example/3.caff", self.content_3.read())
+        self.user = User.objects.create_user(username='admin', password='admin')
+        self.c = Client()  # above, from django.test import TestCase,Client
+        self.c.login(username='admin', password='admin')
+        self.c.post('/webshop/upload/', {'name': 'admin', 'content': self.uploaded_file_1})
+        self.caff = CAFF.objects.get(name='admin')
+        self.c.post('/webshop/upload/', {'name': 'alma', 'content': self.uploaded_file_2})
+        self.caff2 = CAFF.objects.get(name='admin')
+```
+
+A test_basic_view metódus leteszteli, hogy mindkét feltöltött caff fájl megjelenik-e a listában.
+```
+    def test_basic_view(self):
+        response = self.c.get('/webshop/')
+        self.assertIn(b"<li>admin - Test Creator</li>", response.content)
+        self.assertIn(b"<li>alma - Second_Creator</li>", response.content)
+```
+
+A test_name_filter1 metódus leteszteli, hogy ha a keresésnél a name-nél az alma szót írjuk be, csak az alma nevű caff fájl jelenik meg.
+```
+    def test_name_filter1(self):
+        response = self.c.get('/webshop/?creator__icontains=&name__icontains=alma')
+        self.assertNotIn(b"<li>admin - Test Creator</li>", response.content)
+        self.assertIn(b"<li>alma - Second_Creator</li>", response.content)
+```
+A test_name_filter1 metódus leteszteli, hogy ha a keresésnél a name-nél az admin szót írjuk be, csak az admin nevű caff fájl jelenik meg.
+```
+    def test_name_filter2(self):
+        response = self.c.get('/webshop/?creator__icontains=&name__icontains=admin')
+        self.assertIn(b"<li>admin - Test Creator</li>", response.content)
+        self.assertNotIn(b"<li>alma - Second_Creator</li>", response.content)
+```
+
+A test_creator_filter1 metódus leteszteli, hogy ha a keresésnél a creatornál a Second szót írjuk be, csak az alma nevű caff fájl jelenik meg.
+```
+    def test_creator_filter1(self):
+        response = self.c.get('/webshop/?creator__icontains=Second&name__icontains')
+        self.assertNotIn(b"<li>admin - Test Creator</li>", response.content)
+        self.assertIn(b"<li>alma - Second_Creator</li>", response.content)
+```
+
+A test_creator_filter2 metódus leteszteli, hogy ha a keresésnél a creatornál a Test szót írjuk be, csak az admin nevű caff fájl jelenik meg.
+```
+    def test_creator_filter2(self):
+        response = self.c.get('/webshop/?creator__icontains=Test&name__icontains')
+        self.assertIn(b"<li>admin - Test Creator</li>", response.content)
+        self.assertNotIn(b"<li>alma - Second_Creator</li>", response.content)
+```
+
 #### `DetailBaseTest`
 
 Ebben az osztályban kerül létrehozásra minden olyan változó, amely a feltöltött CAFF fájlok részleteit mutató felületet tesztelik. Ezek többek között tartalmaznak CAFF fájl feltöltést, felhasználó létrehozását és bejelentkezést.
