@@ -137,7 +137,8 @@ Itt definiáltuk a CAFFShop-ban használt url-eket. Mindegyik nézethez adunk eg
 
 ### `views.py`
 
-Definiáljuk a különböző nézeteket, és funkciójukat.
+Itt soroljuk fel a különböző felhasználói felületek logikáját.
+A `login_required` annotáció biztosítja, hogy az adott nézet csak bejelentkezés után válik megtekinthetővé.
 
 #### `CAFFListView`
 
@@ -161,8 +162,10 @@ Ebben a nézetben felhasználjuk az `UploadCAFFForm`-ot és a tallózott fáljt 
 ```
     @login_required
     def upload_caff(request):
-
-    ...
+        if request.method == 'POST':
+           form = UploadCAFFForm(request.POST, request.FILES)
+        
+           ...
 
         return render(request, 'webshop/upload.html', {'form': form})
 
